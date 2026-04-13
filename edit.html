@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Edit property — Redirect</title>
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+  <main class="container">
+    <h1>Edit Property</h1>
+    <p>This static page redirects to the server edit page if you pass an <code>id</code> query parameter.</p>
+    <p>Usage: <code>edit.html?id=123</code> will redirect to <code>urun-duzenle.php?id=123</code>.</p>
+    <p>If you don't supply an <code>id</code>, enter it below:</p>
+
+    <form id="goto" action="#" onsubmit="return false;">
+      <label>Property ID
+        <input id="idInput" type="text" placeholder="e.g. 123">
+      </label>
+      <div class="actions">
+        <button id="go">Go to Edit Page</button>
+        <a class="btn-link" href="index.php">Open Server Listing</a>
+      </div>
+    </form>
+  </main>
+
+  <script>
+  (function(){
+    var params = new URLSearchParams(location.search);
+    var id = params.get('id');
+    if (id) { window.location.href = 'urun-duzenle.php?id=' + encodeURIComponent(id); return; }
+
+    document.getElementById('go').addEventListener('click', function(){
+      var idv = document.getElementById('idInput').value.trim();
+      if (!idv) return alert('Enter property id');
+      window.location.href = 'urun-duzenle.php?id=' + encodeURIComponent(idv);
+    });
+  })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>View property — Redirect</title>
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+  <main class="container">
+    <h1>View Property</h1>
+    <p>This page redirects to the server view page when you provide <code>?id=...</code>.</p>
+    <form id="goto" onsubmit="return false;">
+      <label>Property ID
+        <input id="idInput" type="text" placeholder="e.g. 123">
+      </label>
+      <div class="actions">
+        <button id="go">View</button>
+        <a class="btn-link" href="index.php">Open Server Listing</a>
+      </div>
+    </form>
+  </main>
+
+  <script>
+  (function(){
+    var params = new URLSearchParams(location.search);
+    var id = params.get('id');
+    if (id) { window.location.href = 'view_property2.php?id=' + encodeURIComponent(id); return; }
+
+    document.getElementById('go').addEventListener('click', function(){
+      var idv = document.getElementById('idInput').value.trim();
+      if (!idv) return alert('Enter property id');
+      window.location.href = 'view_property2.php?id=' + encodeURIComponent(idv);
+    });
+  })();
+  </script>
+</body>
+</html>

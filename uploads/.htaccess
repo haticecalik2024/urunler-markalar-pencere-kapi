@@ -1,0 +1,12 @@
+# uploads/.htaccess - put in the uploads directory to harden access (Apache)
+Options -Indexes
+
+# Deny executing PHP or other scripts from uploads
+<FilesMatch "\.(php|php5|phtml|pl|py|cgi|asp|aspx)$">
+  Require all denied
+</FilesMatch>
+
+# Optional: prevent direct access to .htaccess itself
+<Files ".htaccess">
+  Require all denied
+</Files>

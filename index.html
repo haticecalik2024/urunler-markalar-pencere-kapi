@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Properties — Search</title>
+  <link rel="stylesheet" href="assets/styles.css">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+</head>
+<body>
+  <main class="container">
+    <header>
+      <h1>Property Search</h1>
+      <nav>
+        <a href="index.php">Server list (PHP)</a> |
+        <a href="create.html">Add Property (Form)</a>
+      </nav>
+    </header>
+
+    <form id="searchForm" action="index.php" method="get" class="search">
+      <div class="field">
+        <label>Search (title or teknikbilgi)
+          <input type="search" name="q" id="q">
+        </label>
+      </div>
+
+      <div class="field-inline">
+        <label>Category
+          <select name="category" id="category">
+            <option value="">Any</option>
+            <option>Housing</option>
+            <option>Workplace</option>
+          </select>
+        </label>
+
+        <label>renkler
+          <select name="renkler" id="renkler">
+            <option value="">Any</option>
+            <option>1+0</option>
+            <option>1+1</option>
+            <option>2+1</option>
+            <option>3+1</option>
+            <option>4+2</option>
+            <option>5+2</option>
+            <option>6+2</option>
+            <option>7+2</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="field-inline">
+        <label>En düşük fiyat
+          <input type="text" name="min_price" id="min_price" placeholder="0">
+        </label>
+
+        <label>En yüksek fiyat
+          <input type="text" name="max_price" id="max_price" placeholder="Any">
+        </label>
+
+        <label>Sort
+          <select name="sort" id="sort">
+            <option value="created_desc">Newest</option>
+            <option value="price_asc">Price: Low → High</option>
+            <option value="price_desc">Price: High → Low</option>
+          </select>
+        </label>
+      </div>
+
+      <fieldset class="location-group">
+        <legend>Location (Türkiye)</legend>
+        <label>Province
+          <select name="province" id="provinceFilter">
+            <option value="">All provinces</option>
+          </select>
+        </label>
+
+        <label>District
+          <select name="district" id="districtFilter" disabled>
+            <option value="">All districts</option>
+          </select>
+        </label>
+
+        <label>Neighborhood
+          <select name="neighborhood" id="neighborhoodFilter" disabled>
+            <option value="">All neighborhoods</option>
+          </select>
+        </label>
+      </fieldset>
+
+      <div class="actions">
+        <button type="submit">Search</button>
+        <a class="btn-link" href="index.php">Open Server Listing (index.php)</a>
+      </div>
+    </form>
+  </main>
+
+  <script>
+  (function(){
+    // load turkey locations and populate selects; keep simple
+    var prov = document.getElementById('provinceFilter');
+    var dist = document.getElementById('districtFilter');
+    var neigh = document.getElementById('neighborhoodFilter');
+
+    var query = new URLSearchParams(location.search);
+    var selProv = query.get('province') || '';
+    var selDist = query.get('district') || '';
+    var selNeigh = query.get('neighborhood') || '';
+    var selrenkler = query.get('renkler') || '';
+    var selCategory = query.get('category') || '';
+    var selSort = query.get('sort') || 'created_desc';
+    var selMin = query.get('min_price') || '';
+    var selMax = query.get('max_price') || '';
+
+    // prefill simple fields if query present
+    document.getElementById('q').value = query.get('q') || '';
+    document.getElementById('renkler').value = selrenkler;
+    document.getElementById('category').value = selCategory;
+    document.getElementById('sort').value = selSort;
+    document.getElementById('min_price').value = selMin;
+    document.getElementById('max_price').value = selMax;
+
+    fetch('assets/turkiye_il_ilce_mahalle.json').then(r => r.json()).then(function(data){
+      Object.keys(data).forEach(function(p){ var o = document.createElement('option'); o.value = p; o.textContent = p; prov.appendChild(o); });
+
+      function fillDistricts(p){
+        dist.innerHTML = '<option value="">All districts</option>';
+        neigh.innerHTML = '<option value="">All neighborhoods</option>'; neigh.disabled = true;
+        if (!p || !data[p]) { dist.disabled = true; return; }
+        Object.keys(data[p]).forEach(function(d){ var od = document.createElement('option'); od.value = d; od.textContent = d; dist.appendChild(od); });
+        dist.disabled = false;
+      }
+      function fillNeighborhoods(p,d){
+        neigh.innerHTML = '<option value="">All neighborhoods</option>';
+        if (!p || !d || !data[p] || !data[p][d]) { neigh.disabled = true; return; }
+        data[p][d].forEach(function(n){ var on = document.createElement('option'); on.value = n; on.textContent = n; neigh.appendChild(on); });
+        neigh.disabled = false;
+      }
+
+      prov.addEventListener('change', function(){ fillDistricts(this.value); });
+      dist.addEventListener('change', function(){ fillNeighborhoods(prov.value, this.value); });
+
+      if (selProv) {
+        prov.value = selProv;
+        fillDistricts(selProv);
+        if (selDist) {
+          dist.value = selDist;
+          fillNeighborhoods(selProv, selDist);
+          if (selNeigh) neigh.value = selNeigh;
+        }
+      }
+    }).catch(function(e){ console.warn('locations load failed', e); });
+  })();
+  </script>
+</body>
+</html>

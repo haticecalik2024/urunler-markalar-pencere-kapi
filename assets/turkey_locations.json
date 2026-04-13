@@ -1,0 +1,17 @@
+{
+  "İstanbul": {
+    "Kadıköy": ["Moda", "Fenerbahçe", "Göztepe"],
+    "Beşiktaş": ["Ortaköy", "Etiler", "Akaretler"],
+    "Bakırköy": ["Ataköy", "Kartaltepe", "Florya"]
+  },
+  "Ankara": {
+    "Çankaya": ["Kavaklıdere", "Kızılay", "Bahçelievler"],
+    "Altındağ": ["Ulus", "Hacı Bayram", "Ayrancı"],
+    "Keçiören": ["Ayrancı", "Etlik", "İncirli"]
+  },
+  "İzmir": {
+    "Konak": ["Alsancak", "Göztepe", "Kemeraltı"],
+    "Bornova": ["Kazımdirik", "Atatürk", "Evka-3"],
+    "Karşıyaka": ["Mavişehir", "Bostanlı", "Alaybey"]
+  }
+}

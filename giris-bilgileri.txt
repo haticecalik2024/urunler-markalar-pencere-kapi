@@ -1,0 +1,14 @@
+Üst Menüden Giriş (Ürün, Slide, Servis Montaj vs düzenleme)
+admin
+1234
+
+
+
+
+
+
+Hizmetler Güncelleme
+admin/login.php
+
+admin
+admin123

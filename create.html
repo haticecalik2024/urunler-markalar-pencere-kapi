@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Add Property</title>
+  <link rel="stylesheet" href="assets/styles.css">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+</head>
+<body>
+  <main class="container">
+    <header>
+      <h1>Add Property</h1>
+      <nav>
+        <a href="index.html">Search (frontend)</a> |
+        <a href="index.php">Server list (index.php)</a>
+      </nav>
+    </header>
+
+    <form id="createForm" action="urun-ekle.php" method="post" enctype="multipart/form-data" novalidate>
+      <label>Title
+        <input type="text" name="title" id="title" required>
+      </label>
+
+      <label>Description
+        <textarea name="description" id="description" rows="5"></textarea>
+      </label>
+
+      <label>Price
+        <input type="text" name="price" id="price" placeholder="0.00" required>
+      </label>
+
+      <label>renkler
+        <select name="renkler" id="renkler">
+          <option value="">— none —</option>
+          <option>1+0</option>
+          <option>1+1</option>
+          <option>2+1</option>
+          <option>3+1</option>
+          <option>4+2</option>
+          <option>5+2</option>
+          <option>6+2</option>
+          <option>7+2</option>
+        </select>
+      </label>
+
+      <label>Area (m²)
+        <input type="text" name="area" id="area" placeholder="e.g. 120.50">
+      </label>
+
+      <label>teknikbilgi
+        <input type="text" name="teknikbilgi" id="teknikbilgi">
+      </label>
+
+      <label>Province
+        <select name="province" id="provinceSelect">
+          <option value="">— Select province —</option>
+        </select>
+      </label>
+
+      <label>District
+        <select name="district" id="districtSelect" disabled>
+          <option value="">— Select district —</option>
+        </select>
+      </label>
+
+      <label>Neighborhood
+        <select name="neighborhood" id="neighborhoodSelect" disabled>
+          <option value="">— Select neighborhood —</option>
+        </select>
+      </label>
+
+      <label>Category
+        <select name="category" id="category">
+          <option value="">— none —</option>
+          <option>Housing</option>
+          <option>Workplace</option>
+        </select>
+      </label>
+
+      <label>Type
+        <select name="type">
+          <option value="sale">Sale</option>
+          <option value="rent">Rent</option>
+        </select>
+      </label>
+
+      <label>Status
+        <select name="status">
+          <option value="available">Available</option>
+          <option value="sold">Sold</option>
+          <option value="rented">Rented</option>
+        </select>
+      </label>
+
+      <label>Agent (ID)
+        <input type="text" name="agent_id" placeholder="agent id">
+      </label>
+
+      <label>Images (up to 5)
+        <input type="file" name="images[]" accept="image/*" multiple>
+      </label>
+
+      <div class="actions">
+        <button type="submit">Create</button>
+        <a class="btn-link" href="index.php">Open Server Listing</a>
+      </div>
+
+      <div id="errors" class="flash error" style="display:none"></div>
+    </form>
+  </main>
+
+  <script>
+  (function(){
+    // client-side enhancements: locations and basic validation
+    var province = document.getElementById('provinceSelect');
+    var district = document.getElementById('districtSelect');
+    var neigh = document.getElementById('neighborhoodSelect');
+
+    fetch('assets/turkiye_il_ilce_mahalle.json').then(r => r.json()).then(function(data){
+      Object.keys(data).forEach(function(p){ var o=document.createElement('option'); o.value=p; o.textContent=p; province.appendChild(o); });
+
+      function fillDistricts(p){
+        district.innerHTML = '<option value="">— Select district —</option>';
+        neigh.innerHTML = '<option value="">— Select neighborhood —</option>'; neigh.disabled=true;
+        if (!p || !data[p]) { district.disabled = true; return; }
+        Object.keys(data[p]).forEach(function(d){ var od=document.createElement('option'); od.value=d; od.textContent=d; district.appendChild(od); });
+        district.disabled = false;
+      }
+      function fillNeighborhoods(p,d){
+        neigh.innerHTML = '<option value="">— Select neighborhood —</option>';
+        if (!p || !d || !data[p] || !data[p][d]) { neigh.disabled = true; return; }
+        data[p][d].forEach(function(n){ var on=document.createElement('option'); on.value=n; on.textContent=n; neigh.appendChild(on); });
+        neigh.disabled = false;
+      }
+
+      province.addEventListener('change', function(){ fillDistricts(this.value); });
+      district.addEventListener('change', function(){ fillNeighborhoods(province.value, this.value); });
+    }).catch(function(e){ console.warn('locations load failed', e); });
+
+    // Basic validation before submit
+    var form = document.getElementById('createForm');
+    var errorsEl = document.getElementById('errors');
+    form.addEventListener('submit', function(e){
+      var errs = [];
+      var title = document.getElementById('title').value.trim();
+      var price = document.getElementById('price').value.trim();
+      var area = document.getElementById('area').value.trim();
+      if (!title) errs.push('Title is required.');
+      if (price && isNaN(price.replace(/[, \$]/g,''))) errs.push('Price must be a number.');
+      if (area && isNaN(area.replace(/[, ]/g,''))) errs.push('Area must be a number.');
+      if (errs.length) {
+        e.preventDefault();
+        errorsEl.style.display = 'block';
+        errorsEl.innerHTML = '<ul><li>' + errs.join('</li><li>') + '</li></ul>';
+        window.scrollTo({top:0, behavior:'smooth'});
+      } else {
+        errorsEl.style.display = 'none';
+      }
+    });
+  })();
+  </script>
+</body>
+</html>
