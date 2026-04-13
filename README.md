@@ -1,6 +1,6 @@
 # Real Estate Management (PHP + MySQL)
 
-Simple Real Estate Management app written in plain PHP with PDO and MySQL.
+Simple window and door products and services from various brands app written in plain PHP with PDO and MySQL.
 
 Features:
 - User registration and login
