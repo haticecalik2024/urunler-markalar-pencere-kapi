@@ -1,4 +1,4 @@
-# Real Estate Management (PHP + MySQL)
+# Various Brands Products Management (PHP + MySQL)
 
 Simple window and door products and services from various brands app written in plain PHP with PDO and MySQL.
 
